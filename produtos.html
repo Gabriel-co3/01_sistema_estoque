@@ -2,34 +2,412 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self';
+                 script-src 'self';
+                 style-src 'self';
+                 img-src 'self' data:;
+                 object-src 'none';
+                 base-uri 'none'">
+
   <title>Produtos — Sistema de Estoque</title>
-  <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+
+  <link rel="stylesheet"
+        href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+
   <link rel="stylesheet" href="css/estilo.css">
-  <script src="js/crud.js" defer></script>
+
   <script src="js/sessao.js" defer></script>
+  <script src="js/produtos.js" defer></script>
 </head>
+
 <body data-recurso="produtos">
+
   <div class="aplicativo">
-    <aside class="menu-lateral" aria-label="Menu principal">
+
+    <aside class="menu-lateral"
+           aria-label="Menu principal">
+
       <div class="marca">📦 Estoque DEV</div>
+
       <nav aria-label="Páginas do sistema">
-        <a class="menu-link" href="sistema.html">🏠 Início</a>
-        <a class="menu-link ativo" href="produtos.html" aria-current="page">📦 Produtos</a>
-        <a class="menu-link" href="categorias.html">🏷️ Categorias</a>
-        <a class="menu-link" href="movimentacoes.html">🔄 Movimentações</a>
-        <a class="menu-link" href="relatorios.html" data-admin-somente>📊 Relatórios</a>
-         <a class="menu-link" href="usuarios.html" data-admin-somente>👥 Usuários</a>
-        <a class="menu-link" href="perfil.html" >👤 Perfil</a>
+
+        <a class="menu-link"
+           href="sistema.html">
+          🏠 Início
+        </a>
+
+        <a class="menu-link ativo"
+           href="produtos.html"
+           aria-current="page">
+          📦 Produtos
+        </a>
+
+        <a class="menu-link"
+           href="categorias.html"
+           data-admin-somente>
+          🏷️ Categorias
+        </a>
+
+        <a class="menu-link"
+           href="movimentacoes.html">
+          🔄 Movimentações
+        </a>
+
+        <a class="menu-link"
+           href="relatorios.html"
+           data-admin-somente>
+          📊 Relatórios
+        </a>
+
+        <a class="menu-link"
+           href="usuarios.html"
+           data-admin-somente>
+          👥 Usuários
+        </a>
+
+        <a class="menu-link"
+           href="perfil.html">
+          👤 Meu Perfil
+        </a>
+
       </nav>
-      <p class="menu-rodape">Projeto Integrador • Aula 02</p>
+
+      <p class="menu-rodape">
+        Projeto Integrador · Aula 06
+      </p>
     </aside>
+
     <div class="area-principal">
-      <header class="barra-superior d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div><strong>Sistema de Controle de Estoque</strong><div class="small text-secondary">Acesso identificado por usuário</div></div>
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-sair>Sair</button>
+
+      <header class="barra-superior d-flex
+                     justify-content-between
+                     align-items-center gap-3">
+
+        <div>
+          <strong>
+            Sistema de Controle de Estoque
+          </strong>
+
+          <div class="small text-secondary">
+            Cadastro de Produtos · MySQL
+          </div>
+        </div>
+
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm"
+                data-sair>
+          Sair
+        </button>
       </header>
-      <div class="identificacao-usuario px-4 py-2 bg-white border-bottom small" role="status">
-        <strong data-usuario-nome>Identificando...</strong>
-        <span class="text-secondary ms-2">ID: <span data-usuario-id>—</span> · Login: <span data-usuario-login>—</span> · Nível: <span data-usuario-perfil>—</span></span>
+
+      <div class="identificacao-usuario
+                  px-4 py-2 bg-white border-bottom small">
+
+        <strong data-usuario-nome>
+          Identificando...
+        </strong>
+
+        <span class="text-secondary ms-2">
+          ID: <span data-usuario-id>—</span>
+          · Login: <span data-usuario-login>—</span>
+          · Nível: <span data-usuario-perfil>—</span>
+        </span>
+      </div>
+
+      <main class="conteudo container-fluid">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap
+                    gap-3 mb-3">
+
+          <div>
+            <h1 class="h3 fw-bold mb-1">
+              Cadastro de Produtos
+            </h1>
+
+            <p class="text-secondary mb-0">
+              Gerencie produtos, categorias,
+              preços, estoques e fotografias.
+            </p>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+
+            <button id="btnNovoProduto"
+                    class="btn btn-primary"
+                    type="button"
+                    data-admin-somente>
+              + Novo produto
+            </button>
+
+            <button id="btnAtualizarProdutos"
+                    class="btn btn-outline-primary"
+                    type="button">
+              Atualizar lista
+            </button>
+          </div>
+        </div>
+
+        <p id="mensagemProdutos"
+           class="small"
+           role="status"
+           aria-live="polite"></p>
+
+        <section id="areaFormularioProduto"
+                 class="painel-form card border-0
+                        shadow-sm mb-4"
+                 hidden>
+
+          <div class="card-body">
+
+            <h2 id="tituloFormularioProduto"
+                class="h5 mb-3">
+              Novo produto
+            </h2>
+
+            <form id="formProduto">
+
+              <input type="hidden"
+                     id="produtoId">
+
+              <div class="row g-3">
+
+                <div class="col-md-8">
+                  <label for="produtoNome"
+                         class="form-label">
+                    Nome do produto
+                  </label>
+
+                  <input id="produtoNome"
+                         type="text"
+                         class="form-control"
+                         maxlength="150"
+                         required
+                         placeholder="Ex.: Mouse USB">
+                </div>
+
+                <div class="col-md-4">
+                  <label for="produtoCategoria"
+                         class="form-label">
+                    Categoria
+                  </label>
+
+                  <select id="produtoCategoria"
+                          class="form-select"
+                          required>
+                    <option value="">
+                      Selecione...
+                    </option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="produtoCodigo"
+                         class="form-label">
+                    Código de barras
+                  </label>
+
+                  <input id="produtoCodigo"
+                         type="text"
+                         inputmode="numeric"
+                         class="form-control"
+                         pattern="[0-9]{8,14}"
+                         maxlength="14"
+                         placeholder="8 a 14 dígitos">
+                </div>
+
+                <div class="col-md-4">
+                  <label for="produtoCusto"
+                         class="form-label">
+                    Preço de custo
+                  </label>
+
+                  <input id="produtoCusto"
+                         type="number"
+                         min="0"
+                         max="99999999.99"
+                         step="0.01"
+                         value="0"
+                         class="form-control"
+                         required>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="produtoVenda"
+                         class="form-label">
+                    Preço de venda
+                  </label>
+
+                  <input id="produtoVenda"
+                         type="number"
+                         min="0"
+                         max="99999999.99"
+                         step="0.01"
+                         value="0"
+                         class="form-control"
+                         required>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="produtoEstoque"
+                         class="form-label">
+                    Estoque atual
+                  </label>
+
+                  <input id="produtoEstoque"
+                         type="number"
+                         min="0"
+                         step="1"
+                         value="0"
+                         class="form-control"
+                         required>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="produtoMinimo"
+                         class="form-label">
+                    Estoque mínimo
+                  </label>
+
+                  <input id="produtoMinimo"
+                         type="number"
+                         min="0"
+                         step="1"
+                         value="0"
+                         class="form-control"
+                         required>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="produtoVencimento"
+                         class="form-label">
+                    Data de vencimento
+                  </label>
+
+                  <input id="produtoVencimento"
+                         type="date"
+                         class="form-control">
+                </div>
+
+                <div class="col-12">
+
+                  <label class="form-label">
+                    Imagem do produto
+                  </label>
+
+                  <div class="d-flex flex-wrap
+                              align-items-center gap-3">
+
+                    <div>
+                      <button id="btnSelecionarImagem"
+                              type="button"
+                              class="btn btn-outline-primary">
+                        Selecionar imagem
+                      </button>
+
+                      <button id="btnRemoverImagem"
+                              type="button"
+                              class="btn btn-outline-danger">
+                        Remover imagem
+                      </button>
+
+                      <p class="small text-secondary mt-2">
+                        JPG, PNG ou WebP · Máximo 2 MB.
+                      </p>
+                    </div>
+
+                    <div>
+                      <img id="previewProduto"
+                           alt="Prévia da imagem do produto"
+                           width="160"
+                           height="160"
+                           class="img-thumbnail"
+                           hidden>
+
+                      <p id="semImagem"
+                         class="small text-secondary">
+                        Nenhuma imagem selecionada.
+                      </p>
+                    </div>
+
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="d-flex flex-wrap gap-2 mt-4">
+                <button id="btnSalvarProduto"
+                        type="submit"
+                        class="btn btn-success">
+                  Salvar produto
+                </button>
+
+                <button id="btnCancelarProduto"
+                        type="button"
+                        class="btn btn-secondary">
+                  Cancelar
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </section>
+
+        <section class="card border-0 shadow-sm">
+          <div class="card-body">
+
+            <h2 class="h5 mb-3">
+              Produtos cadastrados
+            </h2>
+
+            <div class="table-responsive">
+
+              <table class="table table-striped
+                            table-hover align-middle">
+
+                <thead>
+                  <tr>
+                    <th>Imagem</th>
+                    <th>Produto</th>
+                    <th>Categoria</th>
+                    <th>Código</th>
+                    <th>Venda</th>
+                    <th>Estoque</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+
+                <tbody id="linhasProdutos">
+                  <tr>
+                    <td colspan="7">
+                      Carregando produtos...
+                    </td>
+                  </tr>
+                </tbody>
+
+              </table>
+            </div>
+
+          </div>
+        </section>
+
+        <p class="small text-secondary mt-3">
+          Produtos armazenados no banco estoque_bd.
+          Fotografias armazenadas na pasta de dados
+          do Electron.
+        </p>
+
+      </main>
+
+      <footer class="rodape">
+        Sistema de Estoque · CRUD de Produtos
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

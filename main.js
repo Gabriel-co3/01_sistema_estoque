@@ -2,9 +2,17 @@ const { app, BrowserWindow } = require('electron');
 const path = require('node:path');
 const { fileURLToPath } = require('node:url');
 
-const { registrarHandlers } = require('./ipc/handlers');
-const { obterSessao } = require('./auth/sessao');
-const { fecharPool } = require('./db/conexao');
+const {
+  registrarHandlers
+} = require('./ipc/handlers');
+
+const {
+  obterSessao
+} = require('./auth/sessao');
+
+const {
+  fecharPool
+} = require('./db/conexao');
 
 const {
   registrarAdminPerfilHandlers
@@ -17,6 +25,10 @@ const {
 const {
   registrarCategoriasHandlers
 } = require('./ipc/categorias');
+
+const {
+  registrarProdutosHandlers
+} = require('./ipc/produtos');
 
 const paginasPermitidas = new Set([
   'index.html',
@@ -44,6 +56,7 @@ function criarJanela() {
     minWidth: 850,
     minHeight: 600,
     autoHideMenuBar: true,
+
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -68,6 +81,7 @@ function criarJanela() {
           paginasPermitidas.has(nome);
 
         const sessao = obterSessao();
+
         const autenticado = Boolean(sessao);
 
         const ehAdmin =
@@ -89,12 +103,12 @@ function criarJanela() {
         if (autorizado) return;
 
         console.warn(
-          '[NAVEGAÇÃO BLOQUEADA]',
+          '[NAVEGACAO BLOQUEADA]',
           nome
         );
       } catch (erro) {
         console.error(
-          '[NAVEGAÇÃO]',
+          '[ERRO DE NAVEGACAO]',
           erro.message
         );
       }
@@ -123,11 +137,17 @@ function criarJanela() {
 }
 
 app.whenReady().then(() => {
-  registrarHandlers(() => janelaPrincipal);
+  registrarHandlers(
+    () => janelaPrincipal
+  );
 
   registrarAdminPerfilHandlers();
 
   registrarCategoriasHandlers(
+    () => janelaPrincipal
+  );
+
+  registrarProdutosHandlers(
     () => janelaPrincipal
   );
 

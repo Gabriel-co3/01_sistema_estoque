@@ -6,7 +6,10 @@ const {
 contextBridge.exposeInMainWorld('estoqueAPI', {
 
   login: (login, senha) =>
-    ipcRenderer.invoke('auth:login', { login, senha }),
+    ipcRenderer.invoke(
+      'auth:login',
+      { login, senha }
+    ),
 
   sessao: () =>
     ipcRenderer.invoke('auth:sessao'),
@@ -30,7 +33,9 @@ contextBridge.exposeInMainWorld('estoqueAPI', {
     ipcRenderer.invoke('admin:usuarios:listar'),
 
   criarUsuario: (dados) =>
-    ipcRenderer.invoke('admin:usuarios:criar', dados),
+    ipcRenderer.invoke(
+      'admin:usuarios:criar', dados
+    ),
 
   alterarSituacaoUsuario: (id, ativo) =>
     ipcRenderer.invoke(
@@ -48,15 +53,49 @@ contextBridge.exposeInMainWorld('estoqueAPI', {
     ipcRenderer.invoke('categorias:listar'),
 
   criarCategoria: (dados) =>
-    ipcRenderer.invoke('categorias:criar', dados),
+    ipcRenderer.invoke(
+      'categorias:criar', dados
+    ),
 
   atualizarCategoria: (id, dados) =>
     ipcRenderer.invoke(
       'categorias:atualizar',
-      id,
-      dados
+      id, dados
     ),
 
   excluirCategoria: (id) =>
-    ipcRenderer.invoke('categorias:excluir', id)
+    ipcRenderer.invoke(
+      'categorias:excluir', id
+    ),
+
+  listarProdutos: () =>
+    ipcRenderer.invoke('produtos:listar'),
+
+  listarCategoriasProdutos: () =>
+    ipcRenderer.invoke('produtos:categorias'),
+
+  selecionarImagemProduto: () =>
+    ipcRenderer.invoke(
+      'produtos:selecionarImagem'
+    ),
+
+  obterImagemProduto: (nome) =>
+    ipcRenderer.invoke(
+      'produtos:imagem', nome
+    ),
+
+  criarProduto: (entrada) =>
+    ipcRenderer.invoke(
+      'produtos:criar', entrada
+    ),
+
+  atualizarProduto: (entrada) =>
+    ipcRenderer.invoke(
+      'produtos:atualizar', entrada
+    ),
+
+  excluirProduto: (id) =>
+    ipcRenderer.invoke(
+      'produtos:excluir', id
+    )
 });
