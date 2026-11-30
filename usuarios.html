@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self';
+                 style-src 'self'; img-src 'self' data:;
+                 object-src 'none'; base-uri 'none'">
+
+  <title>Usuários — Sistema de Estoque</title>
+
+  <link rel="stylesheet"
+        href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+
+  <link rel="stylesheet" href="css/estilo.css">
+
+  <script src="js/sessao.js" defer></script>
+  <script src="js/usuarios.js" defer></script>
+</head>
+
+<body data-recurso="usuarios">
+  <div class="aplicativo">
+
+    <aside class="menu-lateral">
+      <div class="marca">📦 Estoque DEV</div>
+
+      <nav aria-label="Menu principal">
+        <a class="menu-link" href="sistema.html">
+          🏠 Início
+        </a>
+        <a class="menu-link" href="produtos.html">
+          📦 Produtos
+        </a>
+        <a class="menu-link"
+           href="categorias.html"
+           data-admin-somente>
+          🏷️ Categorias
+        </a>
+        <a class="menu-link" href="movimentacoes.html">
+          🔄 Movimentações
+        </a>
+        <a class="menu-link"
+           href="relatorios.html"
+           data-admin-somente>
+          📊 Relatórios
+        </a>
+        <a class="menu-link ativo"
+           href="usuarios.html"
+           data-admin-somente
+           aria-current="page">
+          👥 Usuários
+        </a>
+        <a class="menu-link" href="perfil.html">
+          👤 Meu Perfil
+        </a>
+      </nav>
+    </aside>
+
+    <div class="area-principal">
+
+      <header class="barra-superior d-flex
+                     align-items-center
+                     justify-content-between">
+        <div>
+          <strong>Sistema de Controle de Estoque</strong>
+          <div class="small text-secondary">
+            Administração de Usuários
+          </div>
+        </div>
+
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm"
+                data-sair>
+          Sair
+        </button>
+      </header>
+
+      <div class="identificacao-usuario px-4 py-2
+                  bg-white border-bottom small">
+        <strong data-usuario-nome>Identificando...</strong>
+        <span class="text-secondary ms-2">
+          ID: <span data-usuario-id>—</span>
+          · Login: <span data-usuario-login>—</span>
+          · Nível: <span data-usuario-perfil>—</span>
+        </span>
+      </div>
+
+      <main class="conteudo container-fluid">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mb-3">
+          <div>
+            <h1 class="h3 fw-bold">
+              Administração de Usuários
+            </h1>
+            <p class="text-secondary">
+              Cadastro e controle de acesso de operadores.
+            </p>
+          </div>
+
+          <button id="btnNovoUsuario"
+                  type="button"
+                  class="btn btn-primary">
+            + Novo usuário
+          </button>
+        </div>
+
+        <p id="mensagemUsuarios"
+           role="status"
+           aria-live="polite"
+           class="small"></p>
+
+        <section id="areaNovoUsuario"
+                 class="card border-0 shadow-sm mb-4"
+                 hidden>
+          <div class="card-body">
+
+            <h2 class="h5 mb-3">
+              Cadastrar operador
+            </h2>
+
+            <form id="formNovoUsuario">
+              <div class="row g-3">
+
+                <div class="col-md-6">
+                  <label for="novoNome" class="form-label">
+                    Nome completo
+                  </label>
+                  <input id="novoNome"
+                         class="form-control"
+                         maxlength="100"
+                         required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="novoLogin" class="form-label">
+                    Login
+                  </label>
+                  <input id="novoLogin"
+                         class="form-control"
+                         maxlength="60"
+                         pattern="[a-zA-Z0-9._-]{3,60}"
+                         required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="novoEmail" class="form-label">
+                    E-mail
+                  </label>
+                  <input id="novoEmail"
+                         type="email"
+                         class="form-control"
+                         maxlength="150"
+                         required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="novaSenhaConta"
+                         class="form-label">
+                    Senha inicial
+                  </label>
+                  <input id="novaSenhaConta"
+                         type="password"
+                         class="form-control"
+                         minlength="12"
+                         maxlength="128"
+                         autocomplete="new-password"
+                         required>
+                </div>
+              </div>
+
+              <p class="small text-secondary mt-3">
+                Novas contas serão criadas como operadores
+                de nível 0 e ficarão ativas.
+              </p>
+
+              <div class="d-flex gap-2 mt-3">
+                <button type="submit"
+                        class="btn btn-success">
+                  Salvar usuário
+                </button>
+                <button id="btnCancelarNovo"
+                        type="button"
+                        class="btn btn-secondary">
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="card border-0 shadow-sm">
+          <div class="card-body">
+
+            <div class="d-flex justify-content-between
+                        align-items-center mb-3">
+              <h2 class="h5 mb-0">
+                Usuários cadastrados
+              </h2>
+
+              <button id="btnListarUsuarios"
+                      type="button"
+                      class="btn btn-outline-primary btn-sm">
+                Atualizar lista
+              </button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Login</th>
+                    <th>E-mail</th>
+                    <th>Nível</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+
+                <tbody id="linhasUsuarios"></tbody>
+              </table>
+            </div>
+
+          </div>
+        </section>
+      </main>
+
+      <footer class="rodape">
+        Sistema de Estoque · Administração
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

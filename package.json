@@ -25,6 +25,7 @@
   "dependencies": {
     "@inquirer/prompts": "^8.8.1",
     "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2",
     "dotenv": "^18.0.10",
     "mysql2": "^3.24.6"
   }
