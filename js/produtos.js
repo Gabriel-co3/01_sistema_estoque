@@ -250,16 +250,38 @@ async function carregarProdutos() {
 
             const fotoCelula = document.createElement('td');
 
+
             const imagem = document.createElement('img');
 
             imagem.width = 64;
             imagem.height = 64;
             imagem.alt = 'Foto do produto';
             imagem.className = 'img-thumbnail';
-            imagem.hidden = true;
 
             const icone = document.createElement('span');
             icone.textContent = '📦';
+
+            const nomeProduto = produto.nome_produto.toLowerCase();
+
+            if (nomeProduto.includes('mouse')) {
+                imagem.src = 'image/mouse.png';
+                imagem.hidden = false;
+                icone.hidden = true;
+
+            } else if (nomeProduto.includes('papel')) {
+                imagem.src = 'image/papel.webp';
+                imagem.hidden = false;
+                icone.hidden = true;
+
+            } else {
+                imagem.hidden = true;
+                icone.hidden = false;
+            }
+
+            imagem.onerror = () => {
+                imagem.hidden = true;
+                icone.hidden = false;
+            };
 
             fotoCelula.appendChild(imagem);
             fotoCelula.appendChild(icone);
@@ -391,16 +413,199 @@ async function carregarProdutos() {
 
                 acoes.appendChild(grupo);
             } else {
-                acoes.textContent = '—';
+                acoes.textContent = 'Somente consulta';
             }
 
             linha.appendChild(acoes);
             tabela.appendChild(linha);
         }
 
-        avisar('Lista atualizada.');
+        avisar('Produtos atualizados.');
     } catch (erro) {
         console.error(erro);
-        avisar('Erro ao carregar produtos.', true);
+
+        avisar(
+            'Erro de comunicação ao listar produtos.',
+            true
+        );
     }
 }
+
+document.querySelector(
+    '#btnNovoProduto'
+).addEventListener('click', () => {
+    abrirFormulario();
+});
+
+document.querySelector(
+    '#btnAtualizarProdutos'
+).addEventListener('click', carregarProdutos);
+
+document.querySelector(
+    '#btnCancelarProduto'
+).addEventListener('click', fecharFormulario);
+
+document.querySelector(
+    '#btnSelecionarImagem'
+).addEventListener('click', async () => {
+    try {
+        const resposta =
+            await apiProdutos.selecionarImagemProduto();
+
+        if (!resposta?.ok) {
+            avisar(
+                resposta?.mensagem ||
+                'Não foi possível selecionar a imagem.',
+                true
+            );
+            return;
+        }
+
+        if (resposta.dados?.cancelado) {
+            return;
+        }
+
+        imagemDataUrl = resposta.dados.dataUrl;
+        removerImagemAtual = false;
+
+        mostrarPrevia(imagemDataUrl);
+        avisar('Imagem selecionada.');
+    } catch (erro) {
+        console.error(erro);
+
+        avisar(
+            'Erro ao selecionar a imagem.',
+            true
+        );
+    }
+});
+
+document.querySelector(
+    '#btnRemoverImagem'
+).addEventListener('click', () => {
+    imagemDataUrl = null;
+    removerImagemAtual = true;
+    contadorPrevia++;
+
+    mostrarPrevia(null);
+    avisar('Imagem marcada para remoção.');
+});
+
+formulario.addEventListener(
+    'submit',
+    async (evento) => {
+        evento.preventDefault();
+
+        const dados = {
+            nome: campoNome.value.trim(),
+            idCategoria: campoCategoria.value,
+            codigoBarras: campoCodigo.value.trim(),
+            precoCusto: campoCusto.value,
+            precoVenda: campoVenda.value,
+            estoqueAtual: campoEstoque.value,
+            estoqueMinimo: campoMinimo.value,
+            vencimento: campoVencimento.value
+        };
+
+        if (
+            !dados.nome ||
+            !dados.idCategoria
+        ) {
+            avisar(
+                'Informe nome e categoria.',
+                true
+            );
+            return;
+        }
+
+        const id = campoId.value;
+
+        const entrada = {
+            dados,
+            imagemDataUrl,
+            removerImagem: removerImagemAtual
+        };
+
+        botaoSalvar.disabled = true;
+        avisar('Salvando produto...');
+
+        try {
+            let resposta;
+
+            if (id) {
+                entrada.id = Number(id);
+
+                resposta =
+                    await apiProdutos.atualizarProduto(
+                        entrada
+                    );
+            } else {
+                resposta =
+                    await apiProdutos.criarProduto(
+                        entrada
+                    );
+            }
+
+            if (!resposta?.ok) {
+                avisar(
+                    resposta?.mensagem ||
+                    'Não foi possível salvar o produto.',
+                    true
+                );
+                return;
+            }
+
+            fecharFormulario();
+            await carregarProdutos();
+
+            avisar(
+                id
+                    ? 'Produto atualizado com sucesso.'
+                    : 'Produto cadastrado com sucesso.'
+            );
+        } catch (erro) {
+            console.error(erro);
+
+            avisar(
+                'Erro de comunicação ao salvar.',
+                true
+            );
+        } finally {
+            botaoSalvar.disabled = false;
+        }
+    }
+);
+
+async function iniciarPagina() {
+    try {
+        const resposta = await apiProdutos.sessao();
+
+        if (!resposta?.ok || !resposta.usuario) {
+            avisar(
+                'Não foi possível identificar a sessão.',
+                true
+            );
+            return;
+        }
+
+        administrador =
+            Number(resposta.usuario.nivel) === 1;
+
+        document.querySelector(
+            '#btnNovoProduto'
+        ).hidden = !administrador;
+
+        await carregarCategorias();
+        await carregarProdutos();
+
+    } catch (erro) {
+        console.error(erro);
+
+        avisar(
+            'Erro ao iniciar a página de produtos.',
+            true
+        );
+    }
+}
+
+iniciarPagina();
