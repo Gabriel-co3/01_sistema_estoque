@@ -274,4 +274,365 @@ function adicionarCelula(linha, texto) {
   td.textContent = String(texto ?? '');
 
   linha.appendChild(td);
+  return td;
 }
+
+function linhaVazia(tabela, colunas, texto) {
+  const linha = document.createElement('tr');
+  const celula = document.createElement('td');
+
+  celula.colSpan = colunas;
+  celula.className = 'text-secondary';
+  celula.textContent = texto;
+
+  linha.appendChild(celula);
+  tabela.appendChild(linha);
+}
+
+function preencherProdutos(resultado) {
+  elementos.produtos.replaceChildren();
+
+  const linhas = resultado.linhas || [];
+
+  if (linhas.length === 0) {
+    linhaVazia(
+      elementos.produtos,
+      7,
+      'Nenhum produto encontrado.'
+    );
+  }
+
+  for (const produto of linhas) {
+    const linha = document.createElement('tr');
+
+    adicionarCelula(
+      linha,
+      produto.nome_produto
+    );
+
+    adicionarCelula(
+      linha,
+      produto.nome_categoria
+    );
+
+    const saldo = adicionarCelula(
+      linha,
+      numero(produto.estoque_atual)
+    );
+
+    if (
+      Number(produto.estoque_atual) <=
+      Number(produto.estoque_minimo)
+    ) {
+      saldo.classList.add(
+        'text-danger',
+        'fw-bold'
+      );
+    }
+
+    adicionarCelula(
+      linha,
+      numero(produto.estoque_minimo)
+    );
+
+    adicionarCelula(
+      linha,
+      dinheiro(produto.preco_custo)
+    );
+
+    adicionarCelula(
+      linha,
+      dinheiro(produto.valor_custo_total)
+    );
+
+    adicionarCelula(
+      linha,
+      produto.vencimento || '—'
+    );
+
+    elementos.produtos.appendChild(linha);
+  }
+
+  colocarTexto(
+    'avisoProdutos',
+    resultado.truncado
+      ? 'Exibindo os primeiros 1.000 produtos.'
+      : ''
+  );
+}
+
+function preencherMovimentacoes(resultado) {
+  elementos.movimentacoes.replaceChildren();
+
+  const linhas = resultado.linhas || [];
+
+  if (linhas.length === 0) {
+    linhaVazia(
+      elementos.movimentacoes,
+      7,
+      'Nenhuma movimentação encontrada.'
+    );
+  }
+
+  for (const movimento of linhas) {
+    const linha = document.createElement('tr');
+
+    adicionarCelula(
+      linha,
+      movimento.data_formatada
+    );
+
+    adicionarCelula(
+      linha,
+      movimento.nome_produto
+    );
+
+    adicionarCelula(
+      linha,
+      movimento.nome_usuario
+    );
+
+    const tipo = adicionarCelula(
+      linha,
+      movimento.tipo_movimentacao
+    );
+
+    tipo.classList.add(
+      movimento.tipo_movimentacao === 'ENTRADA'
+        ? 'text-success'
+        : 'text-danger',
+      'fw-bold'
+    );
+
+    adicionarCelula(
+      linha,
+      numero(movimento.quantidade)
+    );
+
+    adicionarCelula(
+      linha,
+      numero(movimento.estoque_anterior)
+    );
+
+    adicionarCelula(
+      linha,
+      numero(movimento.estoque_posterior)
+    );
+
+    elementos.movimentacoes.appendChild(linha);
+  }
+
+  colocarTexto(
+    'avisoMovimentacoes',
+    resultado.truncado
+      ? 'Exibindo as primeiras 1.000 movimentações.'
+      : ''
+  );
+}
+
+async function carregarOpcoes() {
+  const resposta =
+    await api.obterOpcoesRelatorios();
+
+  if (!resposta?.ok) {
+    throw new Error(
+      resposta?.mensagem ||
+      'Erro ao consultar opções.'
+    );
+  }
+
+  opcoesProdutos = resposta.dados.produtos;
+
+  preencherSelect(
+    elementos.categoria,
+    resposta.dados.categorias,
+    'id_categoria',
+    'nome_categoria',
+    'Todas as categorias'
+  );
+
+  atualizarProdutosSelect();
+}
+
+async function carregarRelatorio() {
+  consultaConcluida = false;
+
+  avisar('Consultando relatórios...');
+
+  const botao = document.querySelector(
+    '#btnAplicar'
+  );
+
+  botao.disabled = true;
+
+  try {
+    const resposta =
+      await api.consultarRelatorioEstoque(
+        filtrosAtuais()
+      );
+
+    if (!resposta?.ok) {
+      avisar(
+        resposta?.mensagem ||
+        'Não foi possível gerar o relatório.',
+        true
+      );
+      return;
+    }
+
+    preencherIndicadores(resposta.dados);
+
+    preencherProdutos(
+      resposta.dados.produtos
+    );
+
+    preencherMovimentacoes(
+      resposta.dados.movimentacoes
+    );
+
+    consultaConcluida = true;
+
+    avisar('Relatórios atualizados.');
+  } catch (erro) {
+    console.error(erro);
+
+    avisar(
+      'Erro de comunicação ao consultar relatórios.',
+      true
+    );
+  } finally {
+    botao.disabled = false;
+  }
+}
+
+async function exportar(tipo) {
+  if (!consultaConcluida) {
+    avisar(
+      'Aplique os filtros antes de exportar.',
+      true
+    );
+    return;
+  }
+
+  avisar('Preparando arquivo CSV...');
+
+  try {
+    const resposta =
+      await api.exportarRelatorioEstoque(
+        tipo,
+        filtrosAtuais()
+      );
+
+    if (!resposta?.ok) {
+      avisar(
+        resposta?.mensagem ||
+        'Erro ao exportar.',
+        true
+      );
+      return;
+    }
+
+    if (resposta.dados.cancelado) {
+      avisar('Exportação cancelada.');
+      return;
+    }
+
+    const total = resposta.dados.quantidade;
+
+    avisar(
+      `CSV salvo com ${numero(total)} registros.` +
+      (
+        resposta.dados.truncado
+          ? ' O resultado foi limitado a 1.000.'
+          : ''
+      )
+    );
+  } catch (erro) {
+    console.error(erro);
+
+    avisar(
+      'Erro ao exportar arquivo CSV.',
+      true
+    );
+  }
+}
+
+elementos.categoria.addEventListener(
+  'change',
+  atualizarProdutosSelect
+);
+
+elementos.formulario.addEventListener(
+  'submit',
+  (evento) => {
+    evento.preventDefault();
+    carregarRelatorio();
+  }
+);
+
+document.querySelector(
+  '#btnLimpar'
+).addEventListener('click', () => {
+  elementos.formulario.reset();
+  atualizarProdutosSelect();
+  datasPadrao();
+  carregarRelatorio();
+});
+
+document.querySelector(
+  '#btnExportarProdutos'
+).addEventListener('click', () => {
+  exportar('produtos');
+});
+
+document.querySelector(
+  '#btnExportarMovimentacoes'
+).addEventListener('click', () => {
+  exportar('movimentacoes');
+});
+
+document.querySelector(
+  '#btnImprimir'
+).addEventListener('click', () => {
+  if (!consultaConcluida) {
+    avisar(
+      'Aplique os filtros antes de imprimir.',
+      true
+    );
+    return;
+  }
+
+  window.print();
+});
+
+async function iniciar() {
+  try {
+    const sessao = await api.sessao();
+
+    if (
+      !sessao?.ok ||
+      Number(sessao.usuario?.nivel) !== 1
+    ) {
+      avisar(
+        'Acesso exclusivo do administrador.',
+        true
+      );
+      return;
+    }
+
+    datasPadrao();
+
+    await carregarOpcoes();
+    await carregarRelatorio();
+
+  } catch (erro) {
+    console.error(erro);
+
+    avisar(
+      'Erro ao iniciar a página de relatórios.',
+      true
+    );
+  }
+}
+
+iniciar();
