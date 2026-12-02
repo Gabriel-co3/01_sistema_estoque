@@ -1,0 +1,118 @@
+.card-indicador {
+  min-height: 116px;
+  border-left: 4px solid #0d6efd !important;
+}
+
+.numero-indicador {
+  display: block;
+  font-size: 1.65rem;
+  font-weight: 750;
+  line-height: 1.3;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.grafico-linha {
+  margin-bottom: 20px;
+}
+
+.grafico-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+}
+
+.grafico-trilha {
+  width: 100%;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e9eef5;
+}
+
+.grafico-barra {
+  width: 0;
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.grafico-barra.entrada {
+  background: #198754;
+}
+
+.grafico-barra.saida {
+  background: #dc3545;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+}
+
+.table td {
+  overflow-wrap: anywhere;
+}
+
+#mensagemRelatorios:empty {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff !important;
+    font-size: 10px;
+  }
+
+  .nao-imprimir,
+  .menu-lateral,
+  .barra-superior,
+  .rodape {
+    display: none !important;
+  }
+
+  .aplicativo,
+  .area-principal,
+  .conteudo {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .card {
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .table {
+    font-size: 9px;
+  }
+
+  .table-responsive {
+    overflow: visible !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  .grafico-barra {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

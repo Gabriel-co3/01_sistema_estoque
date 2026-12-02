@@ -2,63 +2,605 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
-  <title>Relatórios — Sistema de Estoque</title>
-  <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/estilo.css">
-  <script src="js/crud.js" defer></script>
+
+  <meta name="viewport"
+        content="width=device-width,
+                 initial-scale=1">
+
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self';
+             style-src 'self';
+             img-src 'self' data:;
+             object-src 'none';
+             base-uri 'none'">
+
+  <title>
+    Relatórios — Sistema de Estoque
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+
+  <link
+    rel="stylesheet"
+    href="css/estilo.css">
+
+  <link
+    rel="stylesheet"
+    href="css/relatorios.css">
+
+  <script
+    src="js/sessao.js"
+    defer></script>
+
+  <script
+    src="js/relatorios.js"
+    defer></script>
 </head>
+
 <body data-recurso="relatorios">
-  <div class="aplicativo">
-    <aside class="menu-lateral" aria-label="Menu principal">
-      <div class="marca">📦 Estoque DEV</div>
-      <nav aria-label="Páginas do sistema">
-        <a class="menu-link" href="sistema.html">🏠 Início</a>
-        <a class="menu-link" href="produtos.html">📦 Produtos</a>
-        <a class="menu-link" href="categorias.html">🏷️ Categorias</a>
-        <a class="menu-link" href="movimentacoes.html">🔄 Movimentações</a>
-        <a class="menu-link ativo" href="relatorios.html" aria-current="page">📊 Relatórios</a>
-         <a class="menu-link" href="usuarios.html" data-admin-somente>👥 Usuários</a>
-        <a class="menu-link" href="perfil.html" >👤 Perfil</a>
-      </nav>
-      <p class="menu-rodape">Projeto Integrador • Aula 02</p>
-    </aside>
-    <div class="area-principal">
-      <header class="barra-superior d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div><strong>Sistema de Controle de Estoque</strong><div class="small text-secondary">Interface demonstrativa • Sem MySQL</div></div>
-        <a class="btn btn-outline-secondary btn-sm" href="index.html">Sair / Login</a>
-      </header>
-      <main class="conteudo container-fluid">
-        <div class="d-flex justify-content-between flex-wrap align-items-center gap-2 mb-3">
-          <div><h1 class="h3 fw-bold mb-1">Relatórios</h1><p class="text-secondary mb-0">Inclusão, listagem, edição e exclusão demonstrativas; nenhuma operação usa MySQL.</p></div>
-        </div>
-        <div class="acoes mb-3">
-          <button id="btnNovo" class="btn btn-primary" type="button">+ Novo</button>
-          <button id="btnListar" class="btn btn-outline-primary" type="button">☷ Listar</button>
-        </div>
-        <section id="formArea" class="painel-form mb-3" hidden>
-          <h2 id="tituloFormulario" class="h5">Novo registro</h2>
-          <form id="formCadastro">
-            <input type="hidden" id="idRegistro">
-            <div class="mb-3"><label class="form-label" id="rotuloNome" for="nomeRegistro">Nome do relatório</label>
-            <input type="text" class="form-control" id="nomeRegistro" maxlength="150" required></div>
-            <button type="submit" class="btn btn-success">Salvar</button>
-            <button type="button" class="btn btn-secondary" id="btnCancelar">Cancelar</button>
-          </form>
-        </section>
-        <p id="mensagem" class="status-msg text-secondary small" role="status" aria-live="polite"></p>
-        <section class="card border-0 shadow-sm"><div class="card-body">
-          <h2 class="h5">Lista de relatórios</h2>
-          <div class="table-responsive"><table class="table table-hover align-middle">
-            <thead><tr><th scope="col">ID</th><th scope="col">Nome do relatório</th><th scope="col">Ações</th></tr></thead>
-            <tbody id="registros"></tbody>
-          </table></div>
-        </div></section>
-        <div class="alert alert-warning mt-3 mb-0">Os registros existem apenas na memória desta página e serão restaurados ao recarregar. Não há autenticação ou acesso ao banco.</div>
-      </main>
-      <footer class="rodape">Sistema didático v0.2 • Sem autenticação e sem persistência de dados</footer>
+
+<div class="aplicativo">
+
+  <aside class="menu-lateral nao-imprimir">
+
+    <div class="marca">
+      📦 Estoque DEV
     </div>
+
+    <nav aria-label="Menu principal">
+
+      <a class="menu-link"
+         href="sistema.html">
+        🏠 Início
+      </a>
+
+      <a class="menu-link"
+         href="produtos.html">
+        📦 Produtos
+      </a>
+
+      <a class="menu-link"
+         href="categorias.html"
+         data-admin-somente>
+        🏷️ Categorias
+      </a>
+
+      <a class="menu-link"
+         href="movimentacoes.html">
+        🔄 Movimentações
+      </a>
+
+      <a class="menu-link ativo"
+         href="relatorios.html"
+         data-admin-somente
+         aria-current="page">
+        📊 Relatórios
+      </a>
+
+      <a class="menu-link"
+         href="usuarios.html"
+         data-admin-somente>
+        👥 Usuários
+      </a>
+
+      <a class="menu-link"
+         href="perfil.html">
+        👤 Meu Perfil
+      </a>
+
+    </nav>
+
+    <p class="menu-rodape">
+      Projeto Integrador · Aula 08
+    </p>
+
+  </aside>
+
+  <div class="area-principal">
+
+    <header class="barra-superior
+                   d-flex justify-content-between
+                   align-items-center gap-3
+                   nao-imprimir">
+
+      <div>
+        <strong>
+          Sistema de Controle de Estoque
+        </strong>
+
+        <div class="small text-secondary">
+          Relatórios e Indicadores
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        data-sair>
+        Sair
+      </button>
+
+    </header>
+
+    <div class="identificacao-usuario
+                px-4 py-2 bg-white
+                border-bottom small
+                nao-imprimir">
+
+      <strong data-usuario-nome>
+        Identificando...
+      </strong>
+
+      <span class="text-secondary ms-2">
+        ID:
+        <span data-usuario-id>—</span>
+
+        · Login:
+        <span data-usuario-login>—</span>
+
+        · Nível:
+        <span data-usuario-perfil>—</span>
+      </span>
+
+    </div>
+
+    <main class="conteudo container-fluid">
+
+      <div class="d-flex
+                  justify-content-between
+                  align-items-center
+                  flex-wrap gap-3 mb-3">
+
+        <div>
+          <h1 class="h3 fw-bold mb-1">
+            Relatórios de Estoque
+          </h1>
+
+          <p class="text-secondary mb-0">
+            Indicadores, movimentações
+            e relatórios administrativos.
+          </p>
+        </div>
+
+        <div class="d-flex flex-wrap
+                    gap-2 nao-imprimir">
+
+          <button
+            id="btnExportarProdutos"
+            type="button"
+            class="btn btn-outline-success">
+            CSV Produtos
+          </button>
+
+          <button
+            id="btnExportarMovimentacoes"
+            type="button"
+            class="btn btn-outline-success">
+            CSV Movimentações
+          </button>
+
+          <button
+            id="btnImprimir"
+            type="button"
+            class="btn btn-primary">
+            Imprimir
+          </button>
+
+        </div>
+      </div>
+
+      <p id="mensagemRelatorios"
+         role="status"
+         aria-live="polite"
+         class="small nao-imprimir"></p>
+
+      <section class="card border-0 shadow-sm
+                      mb-4 nao-imprimir">
+
+        <div class="card-body">
+
+          <h2 class="h5 mb-3">
+            🔎 Filtros
+          </h2>
+
+          <form id="formFiltros"
+                class="row g-3">
+
+            <div class="col-md-4">
+
+              <label for="fCategoria"
+                     class="form-label">
+                Categoria
+              </label>
+
+              <select id="fCategoria"
+                      class="form-select">
+                <option value="">
+                  Todas
+                </option>
+              </select>
+
+            </div>
+
+            <div class="col-md-4">
+
+              <label for="fProduto"
+                     class="form-label">
+                Produto
+              </label>
+
+              <select id="fProduto"
+                      class="form-select">
+                <option value="">
+                  Todos
+                </option>
+              </select>
+
+            </div>
+
+            <div class="col-md-4">
+
+              <label for="fSituacao"
+                     class="form-label">
+                Situação do estoque
+              </label>
+
+              <select id="fSituacao"
+                      class="form-select">
+
+                <option value="todos">
+                  Todos
+                </option>
+
+                <option value="baixo">
+                  No mínimo ou abaixo
+                </option>
+
+                <option value="zerado">
+                  Estoque zerado
+                </option>
+
+              </select>
+
+            </div>
+
+            <div class="col-md-4">
+
+              <label for="fInicio"
+                     class="form-label">
+                Movimentações a partir de
+              </label>
+
+              <input
+                type="date"
+                id="fInicio"
+                class="form-control">
+
+            </div>
+
+            <div class="col-md-4">
+
+              <label for="fFim"
+                     class="form-label">
+                Movimentações até
+              </label>
+
+              <input
+                type="date"
+                id="fFim"
+                class="form-control">
+
+            </div>
+
+            <div class="col-md-4
+                        d-flex align-items-end
+                        gap-2">
+
+              <button
+                id="btnAplicar"
+                type="submit"
+                class="btn btn-primary">
+                Aplicar filtros
+              </button>
+
+              <button
+                id="btnLimpar"
+                type="button"
+                class="btn btn-outline-secondary">
+                Limpar
+              </button>
+
+            </div>
+
+          </form>
+
+          <p class="small text-secondary
+                    mt-3 mb-0">
+            Categoria e produto afetam
+            ambos os relatórios.
+            Situação filtra a posição atual.
+            As datas filtram apenas
+            as movimentações.
+          </p>
+
+        </div>
+
+      </section>
+
+      <section class="mb-4">
+
+        <h2 class="h5 mb-3">
+          📦 Indicadores da posição atual
+        </h2>
+
+        <div class="row g-3">
+
+          <div class="col-md-4 col-xl-3">
+            <div class="card card-indicador
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="text-secondary small">
+                  Produtos
+                </div>
+                <strong id="kProdutos"
+                        class="numero-indicador">
+                  —
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 col-xl-3">
+            <div class="card card-indicador
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="text-secondary small">
+                  Estoque baixo
+                </div>
+                <strong id="kBaixo"
+                        class="numero-indicador">
+                  —
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 col-xl-3">
+            <div class="card card-indicador
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="text-secondary small">
+                  Zerados
+                </div>
+                <strong id="kZerados"
+                        class="numero-indicador">
+                  —
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 col-xl-3">
+            <div class="card card-indicador
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="text-secondary small">
+                  Vencimento em 30 dias
+                </div>
+                <strong id="kVencimento"
+                        class="numero-indicador">
+                  —
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card card-indicador
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="text-secondary small">
+                  Valor do estoque ao custo
+                </div>
+                <strong id="kValor"
+                        class="numero-indicador">
+                  —
+                </strong>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <section class="mb-4">
+
+        <h2 class="h5 mb-3">
+          🔄 Indicadores das movimentações
+        </h2>
+
+        <p id="periodoRelatorio"
+           class="small text-secondary"></p>
+
+        <div class="row g-3 mb-3">
+
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+              <div class="card-body">
+                <div class="text-secondary small">
+                  Movimentações
+                </div>
+                <strong id="kMovimentacoes"
+                        class="numero-indicador">
+                  —
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+              <div class="card-body">
+                <div class="text-secondary small">
+                  Entradas (unidades)
+                </div>
+                <strong id="kEntradas"
+                        class="numero-indicador
+                               text-success">
+                  —
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+              <div class="card-body">
+                <div class="text-secondary small">
+                  Saídas (unidades)
+                </div>
+                <strong id="kSaidas"
+                        class="numero-indicador
+                               text-danger">
+                  —
+                </strong>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="card border-0 shadow-sm">
+
+          <div class="card-body">
+
+            <h3 class="h6 mb-3">
+              Comparativo de entradas e saídas
+            </h3>
+
+            <div class="grafico-linha">
+              <div class="grafico-cabecalho">
+                <span>Entradas</span>
+                <strong id="graficoTextoEntradas">
+                  0
+                </strong>
+              </div>
+
+              <div class="grafico-trilha">
+                <div id="barraEntradas"
+                     class="grafico-barra entrada">
+                </div>
+              </div>
+            </div>
+
+            <div class="grafico-linha">
+              <div class="grafico-cabecalho">
+                <span>Saídas</span>
+                <strong id="graficoTextoSaidas">
+                  0
+                </strong>
+              </div>
+
+              <div class="grafico-trilha">
+                <div id="barraSaidas"
+                     class="grafico-barra saida">
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+          <h2 class="h5 mb-3">
+            📋 Relatório de Produtos
+          </h2>
+
+          <p id="avisoProdutos"
+             class="small text-warning"></p>
+
+          <div class="table-responsive">
+
+            <table class="table table-striped
+                          table-sm align-middle">
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Categoria</th>
+                  <th>Estoque</th>
+                  <th>Mínimo</th>
+                  <th>Custo</th>
+                  <th>Valor total</th>
+                  <th>Vencimento</th>
+                </tr>
+              </thead>
+
+              <tbody id="linhasProdutosRelatorio">
+              </tbody>
+
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+          <h2 class="h5 mb-3">
+            📜 Histórico de Movimentações
+          </h2>
+
+          <p id="avisoMovimentacoes"
+             class="small text-warning"></p>
+
+          <div class="table-responsive">
+
+            <table class="table table-striped
+                          table-sm align-middle">
+
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Produto</th>
+                  <th>Usuário</th>
+                  <th>Tipo</th>
+                  <th>Qtd.</th>
+                  <th>Anterior</th>
+                  <th>Posterior</th>
+                </tr>
+              </thead>
+
+              <tbody id="linhasMovimentacoesRelatorio">
+              </tbody>
+
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <p class="small text-secondary">
+        Relatórios gerados a partir dos dados
+        existentes no banco estoque_bd.
+        O limite de cada listagem é
+        de 1.000 registros.
+      </p>
+
+    </main>
+
+    <footer class="rodape nao-imprimir">
+      Sistema de Estoque · Relatórios
+    </footer>
+
   </div>
+</div>
+
 </body>
 </html>
