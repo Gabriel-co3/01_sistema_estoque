@@ -7,58 +7,66 @@
   <title>Movimentações — Sistema de Estoque</title>
   <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="css/estilo.css">
-  <script src="js/crud.js" defer></script>
+  <script src="js/sessao.js" defer></script>
+  <script src="js/movimentacoes.js" defer></script>
 </head>
 <body data-recurso="movimentacoes">
-  <div class="aplicativo">
-    <aside class="menu-lateral" aria-label="Menu principal">
-      <div class="marca">📦 Estoque DEV</div>
-      <nav aria-label="Páginas do sistema">
-        <a class="menu-link" href="sistema.html">🏠 Início</a>
-        <a class="menu-link" href="produtos.html">📦 Produtos</a>
-        <a class="menu-link" href="categorias.html">🏷️ Categorias</a>
-        <a class="menu-link ativo" href="movimentacoes.html" aria-current="page">🔄 Movimentações</a>
-        <a class="menu-link" href="relatorios.html">📊 Relatórios</a>
-         <a class="menu-link" href="usuarios.html" data-admin-somente>👥 Usuários</a>
-        <a class="menu-link" href="perfil.html" >👤 Perfil</a>
-      </nav>
-      <p class="menu-rodape">Projeto Integrador • Aula 02</p>
-    </aside>
-    <div class="area-principal">
-      <header class="barra-superior d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div><strong>Sistema de Controle de Estoque</strong><div class="small text-secondary">Interface demonstrativa • Sem MySQL</div></div>
-        <a class="btn btn-outline-secondary btn-sm" href="index.html">Sair / Login</a>
-      </header>
-      <main class="conteudo container-fluid">
-        <div class="d-flex justify-content-between flex-wrap align-items-center gap-2 mb-3">
-          <div><h1 class="h3 fw-bold mb-1">Movimentações</h1><p class="text-secondary mb-0">Inclusão, listagem, edição e exclusão demonstrativas; nenhuma operação usa MySQL.</p></div>
-        </div>
-        <div class="acoes mb-3">
-          <button id="btnNovo" class="btn btn-primary" type="button">+ Novo</button>
-          <button id="btnListar" class="btn btn-outline-primary" type="button">☷ Listar</button>
-        </div>
-        <section id="formArea" class="painel-form mb-3" hidden>
-          <h2 id="tituloFormulario" class="h5">Novo registro</h2>
-          <form id="formCadastro">
-            <input type="hidden" id="idRegistro">
-            <div class="mb-3"><label class="form-label" id="rotuloNome" for="nomeRegistro">Descrição da movimentação</label>
-            <input type="text" class="form-control" id="nomeRegistro" maxlength="150" required></div>
-            <button type="submit" class="btn btn-success">Salvar</button>
-            <button type="button" class="btn btn-secondary" id="btnCancelar">Cancelar</button>
-          </form>
-        </section>
-        <p id="mensagem" class="status-msg text-secondary small" role="status" aria-live="polite"></p>
-        <section class="card border-0 shadow-sm"><div class="card-body">
-          <h2 class="h5">Lista de movimentações</h2>
-          <div class="table-responsive"><table class="table table-hover align-middle">
-            <thead><tr><th scope="col">ID</th><th scope="col">Descrição da movimentação</th><th scope="col">Ações</th></tr></thead>
-            <tbody id="registros"></tbody>
-          </table></div>
-        </div></section>
-        <div class="alert alert-warning mt-3 mb-0">Os registros existem apenas na memória desta página e serão restaurados ao recarregar. Não há autenticação ou acesso ao banco.</div>
-      </main>
-      <footer class="rodape">Sistema didático v0.2 • Sem autenticação e sem persistência de dados</footer>
+<div class="aplicativo">
+  <aside class="menu-lateral" aria-label="Menu principal">
+    <div class="marca">📦 Estoque DEV</div>
+    <nav aria-label="Navegação">
+      <a class="menu-link" href="sistema.html">🏠 Início</a>
+      <a class="menu-link" href="produtos.html">📦 Produtos</a>
+      <a class="menu-link" href="categorias.html" data-admin-somente>🏷️ Categorias</a>
+      <a class="menu-link ativo" href="movimentacoes.html" aria-current="page">🔄 Movimentações</a>
+      <a class="menu-link" href="relatorios.html" data-admin-somente>📊 Relatórios</a>
+      <a class="menu-link" href="usuarios.html" data-admin-somente>👥 Usuários</a>
+      <a class="menu-link" href="perfil.html">👤 Meu Perfil</a>
+    </nav>
+    <p class="menu-rodape">Projeto Integrador · Aula 07</p>
+  </aside>
+  <div class="area-principal">
+    <header class="barra-superior d-flex justify-content-between align-items-center gap-2">
+      <div><strong>Sistema de Controle de Estoque</strong><div class="small text-secondary">Entradas e saídas — MySQL</div></div>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-sair>Sair</button>
+    </header>
+    <div class="px-4 py-2 bg-white border-bottom small">
+      <strong data-usuario-nome>Identificando...</strong>
+      <span class="text-secondary ms-2">ID: <span data-usuario-id>—</span> · Login: <span data-usuario-login>—</span> · Nível: <span data-usuario-perfil>—</span></span>
     </div>
+    <main class="conteudo container-fluid">
+      <div class="d-flex justify-content-between flex-wrap align-items-center gap-2 mb-3">
+        <div><h1 class="h3 fw-bold">Movimentações de Estoque</h1><p class="text-secondary">Registre entradas e saídas com atualização automática do saldo.</p></div>
+        <button id="btnAtualizar" class="btn btn-outline-primary" type="button">Atualizar dados</button>
+      </div>
+      <p id="mensagemMovimentacoes" role="status" aria-live="polite" class="small"></p>
+      <section class="card border-0 shadow-sm mb-4"><div class="card-body">
+        <h2 class="h5">Registrar movimentação</h2>
+        <form id="formMovimentacao">
+          <div class="row g-3">
+            <div class="col-md-5"><label for="idProduto" class="form-label">Produto</label><select id="idProduto" class="form-select" required><option value="">Carregando...</option></select></div>
+            <div class="col-md-3"><label for="tipoMovimentacao" class="form-label">Tipo</label><select id="tipoMovimentacao" class="form-select" required><option value="ENTRADA">Entrada (+)</option><option value="SAIDA">Saída (−)</option></select></div>
+            <div class="col-md-4"><label for="quantidadeMovimentacao" class="form-label">Quantidade</label><input id="quantidadeMovimentacao" type="number" class="form-control" min="1" max="1000000" step="1" required></div>
+            <div class="col-12"><label for="observacaoMovimentacao" class="form-label">Observação (opcional)</label><textarea id="observacaoMovimentacao" class="form-control" maxlength="255" rows="2" placeholder="Ex.: Compra de mercadorias, venda ou ajuste autorizado"></textarea></div>
+          </div>
+          <button id="btnRegistrar" type="submit" class="btn btn-success mt-3">Registrar movimentação</button>
+        </form>
+      </div></section>
+      <section class="card border-0 shadow-sm"><div class="card-body">
+        <h2 class="h5">Histórico de movimentações</h2>
+        <form id="formFiltros" class="row g-2 mb-3">
+          <div class="col-lg-4"><label for="filtroProduto" class="form-label">Produto</label><select id="filtroProduto" class="form-select"><option value="">Todos</option></select></div>
+          <div class="col-lg-2"><label for="filtroTipo" class="form-label">Tipo</label><select id="filtroTipo" class="form-select"><option value="">Todos</option><option value="ENTRADA">Entrada</option><option value="SAIDA">Saída</option></select></div>
+          <div class="col-lg-2"><label for="filtroInicio" class="form-label">De</label><input id="filtroInicio" type="date" class="form-control"></div>
+          <div class="col-lg-2"><label for="filtroFim" class="form-label">Até</label><input id="filtroFim" type="date" class="form-control"></div>
+          <div class="col-lg-2 d-flex align-items-end gap-2"><button class="btn btn-primary" type="submit">Filtrar</button><button id="btnLimparFiltros" class="btn btn-outline-secondary" type="button">Limpar</button></div>
+        </form>
+        <div class="table-responsive"><table class="table table-striped table-hover align-middle"><thead><tr><th>ID</th><th>Data</th><th>Produto</th><th>Tipo</th><th>Qtd.</th><th>Saldo antes → depois</th><th>Responsável</th><th>Observação</th></tr></thead><tbody id="linhasMovimentacoes"><tr><td colspan="8">Carregando...</td></tr></tbody></table></div>
+        <p class="small text-secondary">Exibindo as 100 movimentações mais recentes que correspondem aos filtros.</p>
+      </div></section>
+    </main>
+    <footer class="rodape">Sistema de Estoque · Movimentações</footer>
   </div>
+</div>
 </body>
 </html>

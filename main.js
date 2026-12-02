@@ -1,6 +1,17 @@
+'use strict';
+
+// ==================================================
+// 01 - IMPORTAÇÃO DAS BIBLIOTECAS
+// ==================================================
+
 const { app, BrowserWindow } = require('electron');
 const path = require('node:path');
 const { fileURLToPath } = require('node:url');
+
+
+// ==================================================
+// 02 - IMPORTAÇÃO DOS MÓDULOS DO SISTEMA
+// ==================================================
 
 const {
   registrarHandlers
@@ -30,6 +41,15 @@ const {
   registrarProdutosHandlers
 } = require('./ipc/produtos');
 
+const {
+  registrarMovimentacoesHandlers
+} = require('./ipc/movimentacoes');
+
+
+// ==================================================
+// 03 - PÁGINAS PERMITIDAS
+// ==================================================
+
 const paginasPermitidas = new Set([
   'index.html',
   'sistema.html',
@@ -41,39 +61,78 @@ const paginasPermitidas = new Set([
   'perfil.html'
 ]);
 
+
+// ==================================================
+// 04 - PÁGINAS EXCLUSIVAS DO ADMINISTRADOR
+// ==================================================
+
 const paginasAdmin = new Set([
   'categorias.html',
   'relatorios.html',
   'usuarios.html'
 ]);
 
+
+// ==================================================
+// 05 - VARIÁVEL DA JANELA PRINCIPAL
+// ==================================================
+
 let janelaPrincipal;
 
+
+// ==================================================
+// 06 - CRIAÇÃO DA JANELA PRINCIPAL
+// ==================================================
+
 function criarJanela() {
+
   janelaPrincipal = new BrowserWindow({
+
     width: 1200,
     height: 780,
+
     minWidth: 850,
     minHeight: 600,
+
     autoHideMenuBar: true,
 
     webPreferences: {
+
       preload: path.join(__dirname, 'preload.js'),
+
       contextIsolation: true,
+
       nodeIntegration: false,
+
       sandbox: true
+
     }
+
   });
+
+
+  // ==================================================
+  // 07 - BLOQUEAR ABERTURA DE NOVAS JANELAS
+  // ==================================================
 
   janelaPrincipal.webContents.setWindowOpenHandler(
     () => ({ action: 'deny' })
   );
 
+
+  // ==================================================
+  // 08 - CONTROLE DE NAVEGAÇÃO E PERMISSÕES
+  // ==================================================
+
   janelaPrincipal.webContents.on(
     'will-navigate',
+
     (evento, url) => {
+
       try {
+
         const arquivo = fileURLToPath(url);
+
         const nome = path.basename(arquivo);
 
         const permitido =
@@ -106,69 +165,124 @@ function criarJanela() {
           '[NAVEGACAO BLOQUEADA]',
           nome
         );
+
       } catch (erro) {
+
         console.error(
           '[ERRO DE NAVEGACAO]',
           erro.message
         );
+
       }
 
       evento.preventDefault();
+
     }
+
   );
+
+
+  // ==================================================
+  // 09 - MONITORAMENTO DE ERROS DE CARREGAMENTO
+  // ==================================================
 
   janelaPrincipal.webContents.on(
     'did-fail-load',
+
     (_evento, codigo, descricao, url, principal) => {
+
       if (principal) {
+
         console.error(
           '[ERRO AO CARREGAR]',
           codigo,
           descricao,
           url
         );
+
       }
+
     }
+
   );
+
+
+  // ==================================================
+  // 10 - CARREGAMENTO DA TELA DE LOGIN
+  // ==================================================
 
   janelaPrincipal.loadFile(
     path.join(__dirname, 'index.html')
   );
+
 }
 
+
+// ==================================================
+// 11 - INICIALIZAÇÃO DO ELECTRON
+// ==================================================
+
 app.whenReady().then(() => {
+
+  // Handlers gerais e autenticação
   registrarHandlers(
     () => janelaPrincipal
   );
 
+  // Administração e perfil
   registrarAdminPerfilHandlers();
 
+  // Categorias
   registrarCategoriasHandlers(
     () => janelaPrincipal
   );
 
+  // Produtos
   registrarProdutosHandlers(
     () => janelaPrincipal
   );
 
+  // Movimentações de estoque
+  registrarMovimentacoesHandlers(
+    () => janelaPrincipal
+  );
+
+  // Criar janela principal
   criarJanela();
 
+  // Reabrir janela no macOS
   app.on('activate', () => {
-    if (
-      BrowserWindow.getAllWindows().length === 0
-    ) {
+
+    if (BrowserWindow.getAllWindows().length === 0) {
+
       criarJanela();
+
     }
+
   });
+
 });
+// ==================================================
+// 12 - ENCERRAMENTO DAS JANELAS
+// ==================================================
 
 app.on('window-all-closed', () => {
+
   if (process.platform !== 'darwin') {
+
     app.quit();
+
   }
+
 });
+// ==================================================
+// 13 - ENCERRAMENTO DAS CONEXÕES MYSQL
+// ==================================================
 
 app.on('before-quit', () => {
-  void fecharPool();
-  void fecharPoolAdmin();
+
+  void fecharPool().catch(console.error);
+
+  void fecharPoolAdmin().catch(console.error);
+
 });
