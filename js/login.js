@@ -23,3 +23,16 @@ formulario.addEventListener('submit', async (evento) => {
     botao.disabled = false;
   }
 });
+// Mostrar e ocultar senha
+const senha = document.getElementById('senha');
+const btnMostrarSenha = document.getElementById('btnMostrarSenha');
+
+btnMostrarSenha.addEventListener('click', () => {
+    if (senha.type === 'password') {
+        senha.type = 'text';
+        btnMostrarSenha.textContent = '🙈';
+    } else {
+        senha.type = 'password';
+        btnMostrarSenha.textContent = '👁️';
+    }
+});

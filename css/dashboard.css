@@ -1,0 +1,76 @@
+.dashboard-kpi {
+  min-height: 122px;
+  border-left: 4px solid #0d6efd !important;
+}
+
+.dashboard-kpi .card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.kpi-titulo {
+  color: #64748b;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.kpi-numero {
+  display: block;
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.kpi-valor {
+  display: block;
+  font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+  font-weight: 750;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-grafico {
+  position: relative;
+  width: 100%;
+  height: 290px;
+  min-height: 240px;
+}
+
+.dashboard-grafico.grafico-linhas {
+  height: 340px;
+}
+
+.dashboard-grafico canvas {
+  display: block;
+  max-width: 100%;
+}
+
+#mensagemDashboard:empty {
+  display: none;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+}
+
+.table td {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .dashboard-grafico,
+  .dashboard-grafico.grafico-linhas {
+    height: 260px;
+  }
+
+  .kpi-numero {
+    font-size: 1.7rem;
+  }
+
+  .kpi-valor {
+    font-size: 1.2rem;
+  }
+}

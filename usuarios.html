@@ -1,19 +1,17 @@
 <!doctype html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="utf-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self';
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self';
                  style-src 'self'; img-src 'self' data:;
                  object-src 'none'; base-uri 'none'">
 
   <title>Usuários — Sistema de Estoque</title>
 
-  <link rel="stylesheet"
-        href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
 
   <link rel="stylesheet" href="css/estilo.css">
 
@@ -34,23 +32,22 @@
         <a class="menu-link" href="produtos.html">
           📦 Produtos
         </a>
-        <a class="menu-link"
-           href="categorias.html"
-           data-admin-somente>
+        <a class="menu-link" href="categorias.html" data-admin-somente>
           🏷️ Categorias
         </a>
         <a class="menu-link" href="movimentacoes.html">
           🔄 Movimentações
         </a>
-        <a class="menu-link"
-           href="relatorios.html"
-           data-admin-somente>
+        <a class="menu-link" href="relatorios.html" data-admin-somente>
           📊 Relatórios
         </a>
-        <a class="menu-link ativo"
-           href="usuarios.html"
-           data-admin-somente
-           aria-current="page">
+        <a class="menu-link" href="dashboard.html" data-admin-somente>
+          📊 Dashboard
+        </a>
+        <a class="menu-link" href="auditoria.html" data-admin-somente>
+          📊 Auditoria
+        </a>
+        <a class="menu-link ativo" href="usuarios.html" data-admin-somente aria-current="page">
           👥 Usuários
         </a>
         <a class="menu-link" href="perfil.html">
@@ -71,9 +68,7 @@
           </div>
         </div>
 
-        <button type="button"
-                class="btn btn-outline-secondary btn-sm"
-                data-sair>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-sair>
           Sair
         </button>
       </header>
@@ -101,21 +96,14 @@
             </p>
           </div>
 
-          <button id="btnNovoUsuario"
-                  type="button"
-                  class="btn btn-primary">
+          <button id="btnNovoUsuario" type="button" class="btn btn-primary">
             + Novo usuário
           </button>
         </div>
 
-        <p id="mensagemUsuarios"
-           role="status"
-           aria-live="polite"
-           class="small"></p>
+        <p id="mensagemUsuarios" role="status" aria-live="polite" class="small"></p>
 
-        <section id="areaNovoUsuario"
-                 class="card border-0 shadow-sm mb-4"
-                 hidden>
+        <section id="areaNovoUsuario" class="card border-0 shadow-sm mb-4" hidden>
           <div class="card-body">
 
             <h2 class="h5 mb-3">
@@ -129,46 +117,29 @@
                   <label for="novoNome" class="form-label">
                     Nome completo
                   </label>
-                  <input id="novoNome"
-                         class="form-control"
-                         maxlength="100"
-                         required>
+                  <input id="novoNome" class="form-control" maxlength="100" required>
                 </div>
 
                 <div class="col-md-6">
                   <label for="novoLogin" class="form-label">
                     Login
                   </label>
-                  <input id="novoLogin"
-                         class="form-control"
-                         maxlength="60"
-                         pattern="[a-zA-Z0-9._-]{3,60}"
-                         required>
+                  <input id="novoLogin" class="form-control" maxlength="60" pattern="[a-zA-Z0-9._-]{3,60}" required>
                 </div>
 
                 <div class="col-md-6">
                   <label for="novoEmail" class="form-label">
                     E-mail
                   </label>
-                  <input id="novoEmail"
-                         type="email"
-                         class="form-control"
-                         maxlength="150"
-                         required>
+                  <input id="novoEmail" type="email" class="form-control" maxlength="150" required>
                 </div>
 
                 <div class="col-md-6">
-                  <label for="novaSenhaConta"
-                         class="form-label">
+                  <label for="novaSenhaConta" class="form-label">
                     Senha inicial
                   </label>
-                  <input id="novaSenhaConta"
-                         type="password"
-                         class="form-control"
-                         minlength="12"
-                         maxlength="128"
-                         autocomplete="new-password"
-                         required>
+                  <input id="novaSenhaConta" type="password" class="form-control" minlength="12" maxlength="128"
+                    autocomplete="new-password" required>
                 </div>
               </div>
 
@@ -178,13 +149,10 @@
               </p>
 
               <div class="d-flex gap-2 mt-3">
-                <button type="submit"
-                        class="btn btn-success">
+                <button type="submit" class="btn btn-success">
                   Salvar usuário
                 </button>
-                <button id="btnCancelarNovo"
-                        type="button"
-                        class="btn btn-secondary">
+                <button id="btnCancelarNovo" type="button" class="btn btn-secondary">
                   Cancelar
                 </button>
               </div>
@@ -201,9 +169,7 @@
                 Usuários cadastrados
               </h2>
 
-              <button id="btnListarUsuarios"
-                      type="button"
-                      class="btn btn-outline-primary btn-sm">
+              <button id="btnListarUsuarios" type="button" class="btn btn-outline-primary btn-sm">
                 Atualizar lista
               </button>
             </div>
@@ -236,4 +202,5 @@
     </div>
   </div>
 </body>
+
 </html>

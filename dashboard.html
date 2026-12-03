@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1">
+
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self';
+             style-src 'self';
+             img-src 'self' data:;
+             object-src 'none';
+             base-uri 'none'">
+
+  <title>
+    Dashboard Gerencial — Sistema de Estoque
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+
+  <link
+    rel="stylesheet"
+    href="css/estilo.css">
+
+  <link
+    rel="stylesheet"
+    href="css/dashboard.css">
+
+  <script
+    src="node_modules/chart.js/dist/chart.umd.js"
+    defer></script>
+
+  <script
+    src="js/sessao.js"
+    defer></script>
+
+  <script
+    src="js/dashboard.js"
+    defer></script>
+</head>
+
+<body data-recurso="dashboard">
+
+<div class="aplicativo">
+
+  <aside class="menu-lateral">
+
+    <div class="marca">
+      📦 Estoque DEV
+    </div>
+
+    <nav aria-label="Menu principal">
+
+      <a class="menu-link"
+         href="sistema.html">
+        🏠 Início
+      </a>
+
+      <a class="menu-link"
+         href="produtos.html">
+        📦 Produtos
+      </a>
+
+      <a class="menu-link"
+         href="categorias.html"
+         data-admin-somente>
+        🏷️ Categorias
+      </a>
+
+      <a class="menu-link"
+         href="movimentacoes.html">
+        🔄 Movimentações
+      </a>
+
+      <a class="menu-link"
+         href="relatorios.html"
+         data-admin-somente>
+        📊 Relatórios
+      </a>
+
+      <a class="menu-link ativo"
+         href="dashboard.html"
+         data-admin-somente
+         aria-current="page">
+        📈 Dashboard
+      </a>
+      <a class="menu-link"
+         href="auditoria.html"
+         data-admin-somente>
+        📊 Auditoria
+        </a>
+
+      <a class="menu-link"
+         href="usuarios.html"
+         data-admin-somente>
+        👥 Usuários
+      </a>
+
+      <a class="menu-link"
+         href="perfil.html">
+        👤 Meu Perfil
+      </a>
+
+    </nav>
+
+    <p class="menu-rodape">
+      Projeto Integrador · Aula 09
+    </p>
+
+  </aside>
+
+  <div class="area-principal">
+
+    <header class="barra-superior
+                   d-flex justify-content-between
+                   align-items-center gap-3">
+
+      <div>
+        <strong>
+          Sistema de Controle de Estoque
+        </strong>
+
+        <div class="small text-secondary">
+          Dashboard Gerencial
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        data-sair>
+        Sair
+      </button>
+
+    </header>
+
+    <div class="identificacao-usuario
+                px-4 py-2 bg-white
+                border-bottom small">
+
+      <strong data-usuario-nome>
+        Identificando...
+      </strong>
+
+      <span class="text-secondary ms-2">
+        ID:
+        <span data-usuario-id>—</span>
+        · Login:
+        <span data-usuario-login>—</span>
+        · Nível:
+        <span data-usuario-perfil>—</span>
+      </span>
+    </div>
+
+    <main class="conteudo container-fluid">
+
+      <div class="d-flex flex-wrap
+                  justify-content-between
+                  align-items-center gap-3 mb-3">
+
+        <div>
+          <h1 class="h3 fw-bold mb-1">
+            Dashboard Gerencial
+          </h1>
+
+          <p class="text-secondary mb-0">
+            Indicadores, gráficos e alertas
+            do controle de estoque.
+          </p>
+        </div>
+
+        <button
+          id="btnAtualizarDashboard"
+          type="button"
+          class="btn btn-outline-primary">
+          🔄 Atualizar painel
+        </button>
+
+      </div>
+
+      <p
+        id="mensagemDashboard"
+        class="small"
+        role="status"
+        aria-live="polite"></p>
+
+      <section class="card border-0 shadow-sm
+                      mb-4">
+
+        <div class="card-body">
+
+          <h2 class="h5 mb-3">
+            🔎 Filtros gerenciais
+          </h2>
+
+          <form id="formFiltrosDashboard"
+                class="row g-3">
+
+            <div class="col-md-4">
+              <label
+                for="fCategoriaDashboard"
+                class="form-label">
+                Categoria
+              </label>
+
+              <select
+                id="fCategoriaDashboard"
+                class="form-select">
+                <option value="">
+                  Todas as categorias
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label
+                for="fInicioDashboard"
+                class="form-label">
+                Data inicial
+              </label>
+
+              <input
+                id="fInicioDashboard"
+                type="date"
+                class="form-control"
+                required>
+            </div>
+
+            <div class="col-md-3">
+              <label
+                for="fFimDashboard"
+                class="form-label">
+                Data final
+              </label>
+
+              <input
+                id="fFimDashboard"
+                type="date"
+                class="form-control"
+                required>
+            </div>
+
+            <div class="col-md-2
+                        d-flex align-items-end">
+
+              <button
+                id="btnAplicarDashboard"
+                type="submit"
+                class="btn btn-primary w-100">
+                Aplicar
+              </button>
+
+            </div>
+
+          </form>
+
+          <p class="small text-secondary
+                    mt-3 mb-0">
+            A categoria filtra os indicadores
+            e as movimentações.
+            As datas afetam somente
+            as movimentações.
+          </p>
+
+        </div>
+      </section>
+
+      <section class="mb-4">
+
+        <h2 class="h5 mb-3">
+          📦 Indicadores do estoque atual
+        </h2>
+
+        <div class="row g-3">
+
+          <div class="col-md-4 col-xl-2">
+            <div class="card dashboard-kpi
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="kpi-titulo">
+                  Produtos
+                </div>
+                <strong
+                  id="kTotalProdutos"
+                  class="kpi-numero">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 col-xl-2">
+            <div class="card dashboard-kpi
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="kpi-titulo">
+                  Estoque baixo
+                </div>
+                <strong
+                  id="kEstoqueBaixo"
+                  class="kpi-numero text-warning">
+                  —
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 col-xl-2">
+            <div class="card dashboard-kpi
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="kpi-titulo">
+                  Zerados
+                </div>
+                <strong
+                  id="kZerados"
+                  class="kpi-numero text-danger">
+                  —
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 col-xl-2">
+            <div class="card dashboard-kpi
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="kpi-titulo">
+                  Vencendo
+                </div>
+                <strong
+                  id="kVencimentos"
+                  class="kpi-numero">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 col-xl-2">
+            <div class="card dashboard-kpi
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="kpi-titulo">
+                  Valor ao custo
+                </div>
+                <strong
+                  id="kValorCusto"
+                  class="kpi-valor">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 col-xl-2">
+            <div class="card dashboard-kpi
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="kpi-titulo">
+                  Potencial de venda
+                </div>
+                <strong
+                  id="kPotencialVenda"
+                  class="kpi-valor">—</strong>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="mb-4">
+
+        <h2 class="h5 mb-3">
+          🔄 Movimentações do período
+        </h2>
+
+        <p id="textoPeriodo"
+           class="small text-secondary"></p>
+
+        <div class="row g-3">
+
+          <div class="col-md-4">
+            <div class="card dashboard-kpi
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="kpi-titulo">
+                  Operações
+                </div>
+                <strong
+                  id="kOperacoes"
+                  class="kpi-numero">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card dashboard-kpi
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="kpi-titulo">
+                  Entradas (unidades)
+                </div>
+                <strong
+                  id="kEntradas"
+                  class="kpi-numero text-success">
+                  —
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card dashboard-kpi
+                        border-0 shadow-sm">
+              <div class="card-body">
+                <div class="kpi-titulo">
+                  Saídas (unidades)
+                </div>
+                <strong
+                  id="kSaidas"
+                  class="kpi-numero text-danger">
+                  —
+                </strong>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="row g-3 mb-4">
+
+        <div class="col-lg-6">
+
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+
+              <h2 class="h5">
+                📊 Produtos por categoria
+              </h2>
+
+              <div class="dashboard-grafico">
+                <canvas
+                  id="graficoCategorias"
+                  aria-label="Gráfico de produtos por categoria"
+                  role="img"></canvas>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+
+              <h2 class="h5">
+                📊 Entradas e saídas
+              </h2>
+
+              <div class="dashboard-grafico">
+                <canvas
+                  id="graficoMovimentos"
+                  aria-label="Comparativo de entradas e saídas"
+                  role="img"></canvas>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12">
+
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+
+              <h2 class="h5">
+                📈 Evolução diária das movimentações
+              </h2>
+
+              <div class="dashboard-grafico
+                          grafico-linhas">
+                <canvas
+                  id="graficoEvolucao"
+                  aria-label="Gráfico de movimentações por dia"
+                  role="img"></canvas>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="row g-3 mb-4">
+
+        <div class="col-lg-7">
+          <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-body">
+              <h2 class="h5">
+                ⚠️ Produtos que precisam de atenção
+              </h2>
+
+              <div class="table-responsive">
+                <table class="table table-striped
+                              table-sm align-middle">
+
+                  <thead>
+                    <tr>
+                      <th>Produto</th>
+                      <th>Estoque</th>
+                      <th>Mínimo</th>
+                      <th>Situação</th>
+                    </tr>
+                  </thead>
+
+                  <tbody id="linhasAlertas">
+                  </tbody>
+
+                </table>
+              </div>
+
+              <p class="small text-secondary">
+                Exibição limitada a 30 produtos.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-body">
+              <h2 class="h5">
+                🏆 Produtos com mais saídas
+              </h2>
+
+              <div class="table-responsive">
+                <table class="table table-striped
+                              table-sm align-middle">
+
+                  <thead>
+                    <tr>
+                      <th>Produto</th>
+                      <th>Unidades</th>
+                    </tr>
+                  </thead>
+
+                  <tbody id="linhasRanking">
+                  </tbody>
+
+                </table>
+              </div>
+
+              <p class="small text-secondary">
+                Ranking por quantidade de saídas
+                no período selecionado.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+      <p class="small text-secondary">
+        Dashboard atualizado a partir
+        do banco de dados estoque_bd.
+        Os indicadores financeiros representam
+        valores estimados do estoque,
+        não vendas realizadas.
+      </p>
+
+    </main>
+
+    <footer class="rodape">
+      Projeto Integrador · Dashboard Gerencial
+    </footer>
+
+  </div>
+</div>
+
+</body>
+</html>

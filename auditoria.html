@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1">
+
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self';
+             style-src 'self';
+             img-src 'self' data:;
+             object-src 'none';
+             base-uri 'none'">
+
+  <title>
+    Auditoria — Sistema de Estoque
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+
+  <link
+    rel="stylesheet"
+    href="css/estilo.css">
+
+  <link
+    rel="stylesheet"
+    href="css/auditoria.css">
+
+  <script src="js/sessao.js" defer></script>
+  <script src="js/auditoria.js" defer></script>
+</head>
+
+<body data-recurso="auditoria">
+
+<div class="aplicativo">
+
+  <aside class="menu-lateral">
+
+    <div class="marca">
+      📦 Estoque DEV
+    </div>
+
+    <nav aria-label="Menu principal">
+
+      <a class="menu-link"
+         href="sistema.html">
+        🏠 Início
+      </a>
+
+      <a class="menu-link"
+         href="produtos.html">
+        📦 Produtos
+      </a>
+
+      <a class="menu-link"
+         href="categorias.html"
+         data-admin-somente>
+        🏷️ Categorias
+      </a>
+
+      <a class="menu-link"
+         href="movimentacoes.html">
+        🔄 Movimentações
+      </a>
+
+      <a class="menu-link"
+         href="relatorios.html"
+         data-admin-somente>
+        📊 Relatórios
+      </a>
+
+      <a class="menu-link"
+         href="dashboard.html"
+         data-admin-somente>
+        📈 Dashboard
+      </a>
+
+      <a class="menu-link ativo"
+         href="auditoria.html"
+         data-admin-somente
+         aria-current="page">
+        🛡️ Auditoria
+      </a>
+
+      <a class="menu-link"
+         href="usuarios.html"
+         data-admin-somente>
+        👥 Usuários
+      </a>
+
+      <a class="menu-link"
+         href="perfil.html">
+        👤 Meu Perfil
+      </a>
+
+    </nav>
+
+    <p class="menu-rodape">
+      Projeto Integrador · Aula 10
+    </p>
+
+  </aside>
+
+  <div class="area-principal">
+
+    <header class="barra-superior
+                   d-flex justify-content-between
+                   align-items-center gap-3">
+
+      <div>
+        <strong>
+          Sistema de Controle de Estoque
+        </strong>
+
+        <div class="small text-secondary">
+          Auditoria e Histórico de Operações
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        data-sair>
+        Sair
+      </button>
+
+    </header>
+
+    <div class="identificacao-usuario
+                px-4 py-2 bg-white
+                border-bottom small">
+
+      <strong data-usuario-nome>
+        Identificando...
+      </strong>
+
+      <span class="text-secondary ms-2">
+
+        ID:
+        <span data-usuario-id>—</span>
+
+        · Login:
+        <span data-usuario-login>—</span>
+
+        · Nível:
+        <span data-usuario-perfil>—</span>
+
+      </span>
+    </div>
+
+    <main class="conteudo container-fluid">
+
+      <div class="d-flex
+                  justify-content-between
+                  align-items-center
+                  flex-wrap gap-3 mb-3">
+
+        <div>
+          <h1 class="h3 fw-bold mb-1">
+            Auditoria do Sistema
+          </h1>
+
+          <p class="text-secondary mb-0">
+            Consulte as operações registradas
+            pelos usuários.
+          </p>
+        </div>
+
+        <button
+          id="btnAtualizarAuditoria"
+          type="button"
+          class="btn btn-outline-primary">
+          🔄 Atualizar
+        </button>
+
+      </div>
+
+      <p
+        id="mensagemAuditoria"
+        class="small"
+        role="status"
+        aria-live="polite"></p>
+
+      <section class="card border-0 shadow-sm
+                      mb-4">
+
+        <div class="card-body">
+
+          <h2 class="h5 mb-3">
+            🔎 Filtros de auditoria
+          </h2>
+
+          <form
+            id="formFiltrosAuditoria"
+            class="row g-3">
+
+            <div class="col-md-4">
+              <label
+                for="fUsuario"
+                class="form-label">
+                Usuário
+              </label>
+
+              <select
+                id="fUsuario"
+                class="form-select">
+                <option value="">
+                  Todos os usuários
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="fAcao"
+                     class="form-label">
+                Ação
+              </label>
+
+              <select
+                id="fAcao"
+                class="form-select">
+                <option value="">
+                  Todas as ações
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="fEntidade"
+                     class="form-label">
+                Entidade
+              </label>
+
+              <select
+                id="fEntidade"
+                class="form-select">
+                <option value="">
+                  Todas as entidades
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="fResultado"
+                     class="form-label">
+                Resultado
+              </label>
+
+              <select
+                id="fResultado"
+                class="form-select">
+                <option value="">
+                  Todos os resultados
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="fInicio"
+                     class="form-label">
+                Data inicial
+              </label>
+
+              <input
+                id="fInicio"
+                type="date"
+                class="form-control"
+                required>
+            </div>
+
+            <div class="col-md-4">
+              <label for="fFim"
+                     class="form-label">
+                Data final
+              </label>
+
+              <input
+                id="fFim"
+                type="date"
+                class="form-control"
+                required>
+            </div>
+
+            <div class="col-md-8">
+              <label for="fBusca"
+                     class="form-label">
+                Pesquisar ação ou descrição
+              </label>
+
+              <input
+                id="fBusca"
+                type="search"
+                class="form-control"
+                maxlength="100"
+                placeholder="Digite uma palavra ou expressão">
+            </div>
+
+            <div class="col-md-4">
+              <label for="fLimite"
+                     class="form-label">
+                Registros por página
+              </label>
+
+              <select
+                id="fLimite"
+                class="form-select">
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+
+            <div class="col-12
+                        d-flex flex-wrap gap-2">
+
+              <button
+                id="btnAplicarAuditoria"
+                type="submit"
+                class="btn btn-primary">
+                Aplicar filtros
+              </button>
+
+              <button
+                id="btnLimparAuditoria"
+                type="button"
+                class="btn btn-outline-secondary">
+                Limpar filtros
+              </button>
+
+            </div>
+
+          </form>
+        </div>
+      </section>
+
+      <section class="row g-3 mb-4">
+
+        <div class="col-md-3">
+          <div class="card auditoria-kpi
+                      border-0 shadow-sm">
+            <div class="card-body">
+              <div class="text-secondary small">
+                Eventos encontrados
+              </div>
+              <strong
+                id="kEventos"
+                class="auditoria-numero">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="card auditoria-kpi
+                      border-0 shadow-sm">
+            <div class="card-body">
+              <div class="text-secondary small">
+                Usuários distintos
+              </div>
+              <strong
+                id="kUsuarios"
+                class="auditoria-numero">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="card auditoria-kpi
+                      border-0 shadow-sm">
+            <div class="card-body">
+              <div class="text-secondary small">
+                Resultados de sucesso
+              </div>
+              <strong
+                id="kSucessos"
+                class="auditoria-numero text-success">
+                —
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="card auditoria-kpi
+                      border-0 shadow-sm">
+            <div class="card-body">
+              <div class="text-secondary small">
+                Outros resultados
+              </div>
+              <strong
+                id="kOutros"
+                class="auditoria-numero text-warning">
+                —
+              </strong>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+          <div class="d-flex
+                      justify-content-between
+                      align-items-center
+                      flex-wrap gap-3 mb-3">
+
+            <h2 class="h5 mb-0">
+              📜 Histórico de Operações
+            </h2>
+
+            <span
+              id="resumoPaginacao"
+              class="small text-secondary">
+            </span>
+
+          </div>
+
+          <div class="table-responsive">
+
+            <table class="table table-striped
+                          table-hover table-sm
+                          align-middle">
+
+              <thead>
+                <tr>
+                  <th>Data/Hora</th>
+                  <th>Usuário</th>
+                  <th>Ação</th>
+                  <th>Entidade</th>
+                  <th>Registro</th>
+                  <th>Resultado</th>
+                  <th>Descrição</th>
+                </tr>
+              </thead>
+
+              <tbody id="linhasAuditoria">
+              </tbody>
+
+            </table>
+          </div>
+
+          <div class="d-flex
+                      justify-content-between
+                      align-items-center
+                      flex-wrap gap-2 mt-3">
+
+            <button
+              id="btnAnterior"
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              disabled>
+              ← Anterior
+            </button>
+
+            <span
+              id="indicadorPagina"
+              class="small fw-semibold">
+              Página 1 de 1
+            </span>
+
+            <button
+              id="btnProxima"
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              disabled>
+              Próxima →
+            </button>
+
+          </div>
+
+        </div>
+      </section>
+
+      <p class="small text-secondary mt-3">
+        Consulta administrativa em modo somente leitura.
+        O resultado depende dos eventos
+        existentes em historico_tb.
+      </p>
+
+    </main>
+
+    <footer class="rodape">
+      Projeto Integrador · Aula 10
+    </footer>
+
+  </div>
+</div>
+
+</body>
+</html>

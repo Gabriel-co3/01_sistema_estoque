@@ -35,6 +35,8 @@ function registrarHandlers(obterJanela) {
 
   const protegidas = new Set([
     'sistema.html',
+    'dashboard.html',
+    'auditoria.html',
     'produtos.html',
     'categorias.html',
     'movimentacoes.html',
@@ -44,6 +46,8 @@ function registrarHandlers(obterJanela) {
   ]);
 
   const paginasAdmin = new Set([
+    'dashboard.html',
+    'auditoria.html',
     'categorias.html',
     'relatorios.html',
     'usuarios.html'

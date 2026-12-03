@@ -1,44 +1,70 @@
 'use strict';
+
 // ==================================================
 // 01 - IMPORTAÇÃO DAS BIBLIOTECAS
 // ==================================================
-const { app, BrowserWindow } = require('electron');
+
+const {
+  app,
+  BrowserWindow
+} = require('electron');
+
 const path = require('node:path');
 const { fileURLToPath } = require('node:url');
+
 // ==================================================
-// 02 - IMPORTAÇÃO DOS MÓDULOS DO SISTEMA
+// 02 - IMPORTAÇÃO DOS MÓDULOS
 // ==================================================
+
 const {
   registrarHandlers
 } = require('./ipc/handlers');
+
 const {
   obterSessao
 } = require('./auth/sessao');
+
 const {
   fecharPool
 } = require('./db/conexao');
+
 const {
   registrarAdminPerfilHandlers
 } = require('./ipc/admin_perfil');
+
 const {
   fecharPoolAdmin
 } = require('./db/admin_perfil');
+
 const {
   registrarCategoriasHandlers
 } = require('./ipc/categorias');
+
 const {
   registrarProdutosHandlers
 } = require('./ipc/produtos');
+
 const {
   registrarMovimentacoesHandlers
 } = require('./ipc/movimentacoes');
-// NOVO - Módulo de relatórios
+
 const {
   registrarRelatoriosHandlers
 } = require('./ipc/relatorios');
+
+const {
+  registrarDashboardHandlers
+} = require('./ipc/dashboard');
+
+// NOVO - Auditoria
+const {
+  registrarAuditoriaHandlers
+} = require('./ipc/auditoria');
+
 // ==================================================
 // 03 - PÁGINAS PERMITIDAS
 // ==================================================
+
 const paginasPermitidas = new Set([
   'index.html',
   'sistema.html',
@@ -46,24 +72,30 @@ const paginasPermitidas = new Set([
   'categorias.html',
   'movimentacoes.html',
   'relatorios.html',
+  'dashboard.html',
+  'auditoria.html',
   'usuarios.html',
   'perfil.html'
 ]);
+
 // ==================================================
-// 04 - PÁGINAS EXCLUSIVAS DO ADMINISTRADOR
+// 04 - PÁGINAS ADMINISTRATIVAS
 // ==================================================
+
 const paginasAdmin = new Set([
   'categorias.html',
   'relatorios.html',
+  'dashboard.html',
+  'auditoria.html',
   'usuarios.html'
 ]);
+
 // ==================================================
-// 05 - VARIÁVEL DA JANELA PRINCIPAL
+// 05 - JANELA PRINCIPAL
 // ==================================================
+
 let janelaPrincipal;
-// ==================================================
-// 06 - CRIAÇÃO DA JANELA PRINCIPAL
-// ==================================================
+
 function criarJanela() {
   janelaPrincipal = new BrowserWindow({
     width: 1200,
@@ -71,6 +103,7 @@ function criarJanela() {
     minWidth: 850,
     minHeight: 600,
     autoHideMenuBar: true,
+
     webPreferences: {
       preload: path.join(
         __dirname,
@@ -81,28 +114,32 @@ function criarJanela() {
       sandbox: true
     }
   });
-  // ==================================================
-  // 07 - BLOQUEAR ABERTURA DE NOVAS JANELAS
-  // ==================================================
+
   janelaPrincipal.webContents.setWindowOpenHandler(
     () => ({ action: 'deny' })
   );
+
   // ==================================================
-  // 08 - CONTROLE DE NAVEGAÇÃO E PERMISSÕES
+  // 06 - NAVEGAÇÃO CONTROLADA
   // ==================================================
+
   janelaPrincipal.webContents.on(
     'will-navigate',
     (evento, url) => {
       try {
         const arquivo = fileURLToPath(url);
         const nome = path.basename(arquivo);
+
         const permitido =
           path.dirname(arquivo) === __dirname &&
           paginasPermitidas.has(nome);
+
         const sessao = obterSessao();
         const autenticado = Boolean(sessao);
+
         const ehAdmin =
           Number(sessao?.nivel) === 1;
+
         const autorizado =
           permitido &&
           (
@@ -115,7 +152,9 @@ function criarJanela() {
               )
             )
           );
+
         if (autorizado) return;
+
         console.warn(
           '[NAVEGACAO BLOQUEADA]',
           nome
@@ -126,12 +165,15 @@ function criarJanela() {
           erro.message
         );
       }
+
       evento.preventDefault();
     }
   );
+
   // ==================================================
-  // 09 - MONITORAMENTO DE ERROS DE CARREGAMENTO
+  // 07 - MONITORAMENTO DO CARREGAMENTO
   // ==================================================
+
   janelaPrincipal.webContents.on(
     'did-fail-load',
     (
@@ -151,42 +193,53 @@ function criarJanela() {
       }
     }
   );
+
   // ==================================================
-  // 10 - CARREGAMENTO DA TELA DE LOGIN
+  // 08 - CARREGAMENTO INICIAL
   // ==================================================
+
   janelaPrincipal.loadFile(
     path.join(__dirname, 'index.html')
   );
 }
+
 // ==================================================
-// 11 - INICIALIZAÇÃO DO ELECTRON
+// 09 - INICIALIZAÇÃO DO ELECTRON
 // ==================================================
+
 app.whenReady().then(() => {
-  // Handlers gerais e autenticação
   registrarHandlers(
     () => janelaPrincipal
   );
-  // Administração e perfil
+
   registrarAdminPerfilHandlers();
-  // Categorias
+
   registrarCategoriasHandlers(
     () => janelaPrincipal
   );
-  // Produtos
+
   registrarProdutosHandlers(
     () => janelaPrincipal
   );
-  // Movimentações de estoque
+
   registrarMovimentacoesHandlers(
     () => janelaPrincipal
   );
-  // NOVO - Relatórios de estoque
+
   registrarRelatoriosHandlers(
     () => janelaPrincipal
   );
-  // Criar janela principal
+
+  registrarDashboardHandlers(
+    () => janelaPrincipal
+  );
+
+  registrarAuditoriaHandlers(
+    () => janelaPrincipal
+  );
+
   criarJanela();
-  // Reabrir janela no macOS
+
   app.on('activate', () => {
     if (
       BrowserWindow.getAllWindows().length === 0
@@ -195,19 +248,18 @@ app.whenReady().then(() => {
     }
   });
 });
+
 // ==================================================
-// 12 - ENCERRAMENTO DAS JANELAS
+// 10 - ENCERRAMENTO
 // ==================================================
+
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
   }
 });
-// ==================================================
-// 13 - ENCERRAMENTO DAS CONEXÕES MYSQL
-// ==================================================
+
 app.on('before-quit', () => {
   void fecharPool().catch(console.error);
   void fecharPoolAdmin().catch(console.error);
 });
-

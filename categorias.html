@@ -1,20 +1,18 @@
 <!doctype html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="utf-8">
 
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self';
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self';
                  style-src 'self'; img-src 'self' data:;
                  object-src 'none'; base-uri 'none'">
 
   <title>Categorias — Sistema de Estoque</title>
 
-  <link rel="stylesheet"
-        href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
 
   <link rel="stylesheet" href="css/estilo.css">
 
@@ -26,8 +24,7 @@
 
   <div class="aplicativo">
 
-    <aside class="menu-lateral"
-           aria-label="Menu principal">
+    <aside class="menu-lateral" aria-label="Menu principal">
 
       <div class="marca">📦 Estoque DEV</div>
 
@@ -41,33 +38,30 @@
           📦 Produtos
         </a>
 
-        <a class="menu-link ativo"
-           href="categorias.html"
-           data-admin-somente
-           aria-current="page">
+        <a class="menu-link ativo" href="categorias.html" data-admin-somente aria-current="page">
           🏷️ Categorias
         </a>
 
-        <a class="menu-link"
-           href="movimentacoes.html">
+        <a class="menu-link" href="movimentacoes.html">
           🔄 Movimentações
         </a>
 
-        <a class="menu-link"
-           href="relatorios.html"
-           data-admin-somente>
+        <a class="menu-link" href="relatorios.html" data-admin-somente>
           📊 Relatórios
         </a>
-
-        <a class="menu-link"
-           href="usuarios.html"
-           data-admin-somente>
-          👥 Usuários
+        <a class="menu-link" href="dashboard.html" data-admin-somente>
+          📊 Dashboard
         </a>
-
-        <a class="menu-link" href="perfil.html">
-          👤  Perfil
+        <a class="menu-link" href="auditoria.html" data-admin-somente>
+          📊 Auditoria
         </a>
+          <a class="menu-link" href="usuarios.html" data-admin-somente>
+            👥 Usuários
+          </a>
+
+          <a class="menu-link" href="perfil.html">
+            👤 Perfil
+          </a>
       </nav>
 
       <p class="menu-rodape">
@@ -90,16 +84,13 @@
           </div>
         </div>
 
-        <button type="button"
-                class="btn btn-outline-secondary btn-sm"
-                data-sair>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-sair>
           Sair
         </button>
       </header>
 
       <div class="identificacao-usuario px-4 py-2
-                  bg-white border-bottom small"
-           role="status">
+                  bg-white border-bottom small" role="status">
 
         <strong data-usuario-nome>
           Identificando...
@@ -130,79 +121,54 @@
           </div>
 
           <div class="d-flex gap-2 flex-wrap">
-            <button id="btnNovoCategoria"
-                    type="button"
-                    class="btn btn-primary">
+            <button id="btnNovoCategoria" type="button" class="btn btn-primary">
               + Nova categoria
             </button>
 
-            <button id="btnAtualizarCategorias"
-                    type="button"
-                    class="btn btn-outline-primary">
+            <button id="btnAtualizarCategorias" type="button" class="btn btn-outline-primary">
               Atualizar lista
             </button>
           </div>
         </div>
 
-        <p id="mensagemCategorias"
-           class="small"
-           role="status"
-           aria-live="polite"></p>
+        <p id="mensagemCategorias" class="small" role="status" aria-live="polite"></p>
 
-        <section id="areaFormularioCategoria"
-                 class="card border-0 shadow-sm mb-4"
-                 hidden>
+        <section id="areaFormularioCategoria" class="card border-0 shadow-sm mb-4" hidden>
 
           <div class="card-body">
 
-            <h2 id="tituloFormularioCategoria"
-                class="h5 mb-3">
+            <h2 id="tituloFormularioCategoria" class="h5 mb-3">
               Nova categoria
             </h2>
 
             <form id="formCategoria">
 
-              <input type="hidden"
-                     id="categoriaId">
+              <input type="hidden" id="categoriaId">
 
               <div class="mb-3">
-                <label for="categoriaNome"
-                       class="form-label">
+                <label for="categoriaNome" class="form-label">
                   Nome da categoria
                 </label>
 
-                <input id="categoriaNome"
-                       type="text"
-                       class="form-control"
-                       minlength="2"
-                       maxlength="80"
-                       required
-                       placeholder="Ex.: Informática">
+                <input id="categoriaNome" type="text" class="form-control" minlength="2" maxlength="80" required
+                  placeholder="Ex.: Informática">
               </div>
 
               <div class="mb-3">
-                <label for="categoriaDescricao"
-                       class="form-label">
+                <label for="categoriaDescricao" class="form-label">
                   Descrição
                 </label>
 
-                <textarea id="categoriaDescricao"
-                          class="form-control"
-                          rows="3"
-                          maxlength="255"
-                          placeholder="Descrição da categoria"></textarea>
+                <textarea id="categoriaDescricao" class="form-control" rows="3" maxlength="255"
+                  placeholder="Descrição da categoria"></textarea>
               </div>
 
               <div class="d-flex gap-2">
-                <button id="btnSalvarCategoria"
-                        type="submit"
-                        class="btn btn-success">
+                <button id="btnSalvarCategoria" type="submit" class="btn btn-success">
                   Salvar
                 </button>
 
-                <button id="btnCancelarCategoria"
-                        type="button"
-                        class="btn btn-secondary">
+                <button id="btnCancelarCategoria" type="button" class="btn btn-secondary">
                   Cancelar
                 </button>
               </div>
@@ -255,4 +221,5 @@
     </div>
   </div>
 </body>
+
 </html>

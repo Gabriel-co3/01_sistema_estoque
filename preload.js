@@ -143,5 +143,29 @@ contextBridge.exposeInMainWorld('estoqueAPI', {
     ipcRenderer.invoke(
       'relatorios:exportar',
       { tipo, filtros }
+    ),
+
+  obterCategoriasDashboard: () =>
+    ipcRenderer.invoke(
+      'dashboard:categorias'
+    ),
+
+  consultarDashboardGerencial: (filtros) =>
+    ipcRenderer.invoke(
+      'dashboard:consultar',
+      filtros
+    ),
+
+  // NOVO - AUDITORIA
+
+  obterOpcoesAuditoria: () =>
+    ipcRenderer.invoke(
+      'auditoria:opcoes'
+    ),
+
+  consultarAuditoria: (filtros) =>
+    ipcRenderer.invoke(
+      'auditoria:consultar',
+      filtros
     )
 });
